@@ -26,8 +26,8 @@ class VmServiceConnector {
   final Logger _logger;
   final VmServiceDiscovery _discovery = VmServiceDiscovery();
 
-  VmService? _service;
   String? _isolateId;
+  VmService? _service;
   StreamSubscription<Event>? _serviceEventSubscription;
 
   final Map<String, String?> _registeredServices = {};
@@ -117,6 +117,10 @@ class VmServiceConnector {
     if (!isConnected) throw const NotConnectedException();
   }
 
+  bool _isResponseSuccessful(Response response) {
+    return response.json?['type'] == 'Success';
+  }
+
   Future<Map<String, dynamic>> _callExtension(
       String extensionName, Map<String, dynamic> args) async {
     _ensureConnected();
@@ -160,8 +164,25 @@ class VmServiceConnector {
   Future<Map<String, dynamic>> getLogs() =>
       _callExtension('maestro_mcp.getLogs', {});
 
-  Future<Map<String, dynamic>> takeScreenshots() =>
-      _callExtension('maestro_mcp.takeScreenshots', {});
+  Future<Map<String, dynamic>> takeScreenshots() async {
+    _ensureConnected();
+    final service = _service;
+    final isolateId = _isolateId;
+    if (service == null || isolateId == null) {
+      throw const NotConnectedException();
+    }
+
+    try {
+      final result = await service.callServiceExtension(
+        'ext.flutter.driver',
+        isolateId: isolateId,
+        args: {'command': 'screenshot'},
+      );
+      return result.json ?? {};
+    } catch (err) {
+      rethrow;
+    }
+  }
 
   Future<bool> hotReload() async {
     _ensureConnected();
@@ -178,16 +199,36 @@ class VmServiceConnector {
         return report.success ?? false;
       } else {
         final result = await service.callMethod(method, isolateId: isolateId);
-        return result.json?['type'] == 'Success';
+        return _isResponseSuccessful(result);
       }
     } catch (err) {
       rethrow;
     }
   }
 
-  Future<void> hotRestart() async {
+  Future<bool> hotRestart() async {
     _ensureConnected();
-    await _callExtension('maestro_mcp.restart', {});
+    final service = _service;
+    final isolateId = _isolateId;
+    if (service == null || isolateId == null) {
+      throw const NotConnectedException();
+    }
+
+    try {
+      final method = await waitForServiceRegistration('hotRestart');
+      if (method == null) {
+        final result = await service.callServiceExtension(
+          'ext.flutter.reassemble',
+          isolateId: isolateId,
+        );
+        return _isResponseSuccessful(result);
+      } else {
+        final result = await service.callMethod(method, isolateId: isolateId);
+        return _isResponseSuccessful(result);
+      }
+    } catch (err) {
+      rethrow;
+    }
   }
 
   Future<String> _findIsolate() async {

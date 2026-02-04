@@ -52,18 +52,25 @@ This repository includes an example Flutter application instrumented with test h
 
 **Once Running:**
 
-1. Use the `connect` tool with the VM Service URI.
-2. Try tools like `inspect_ui` and `tap` to interact with the running example app.
+1. Copy the complete VM Service URI from the Flutter app output
+2. Use the `connect` tool with this URI
+3. Try tools like `inspect_ui` and `tap` to interact with the running example app
 
-**Note on Auto-Discovery:** The automatic discovery of running Flutter apps via mDNS is currently **not working reliably** due to limitations in the Dart `multicast_dns` package. Always provide the VM Service URI explicitly when connecting. You can find the URI in:
+**Finding the VM Service URI:**
 
-- VS Code Debug Console (when running with debugger)
-- Flutter CLI output (look for lines like "An Observatory debugger and profiler on..." or "The Dart VM service is listening on...")
+The VM Service URI is printed when your Flutter app starts. You MUST copy the complete URI including the authentication token:
+
+- **VS Code Debug Console**: Search for "VM Service" or "Observatory"
+- **Flutter CLI output**: Look for "The Dart VM service is listening on ws://..."
+- **URI format**: `ws://127.0.0.1:PORT/AUTH_TOKEN/ws`
+- **Example**: `ws://127.0.0.1:59548/-ppep2G-MyI=/ws`
+
+⚠️ **Important**: Auto-discovery is not supported. You must provide the complete URI with the authentication token. The token is only printed once at app startup and cannot be retrieved later.
 
 ## Available Tools
 
 - **`connect`**: Connect to a running Flutter app using its VM Service URI.
-  - Arguments: `uri` (required - auto-discovery not currently functional)
+  - Arguments: `uri` (required - the complete VM Service WebSocket URI including auth token from your Flutter app output, e.g., `ws://127.0.0.1:59548/-ppep2G-MyI=/ws`)
 - **`disconnect`**: Disconnect from the current Flutter app.
 - **`inspect_ui`**: Get a simplified JSON representation of the current UI hierarchy (keys, text, semantics).
 - **`tap`**: Tap on a widget matching criteria.

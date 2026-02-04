@@ -1,8 +1,6 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 class TestHooks {
   static BuildContext? _appContext;
@@ -167,10 +165,6 @@ class TestHooks {
       // Perform the tap
       final renderObject = targetElement?.renderObject;
       if (renderObject is RenderBox) {
-        final position = renderObject.localToGlobal(
-          renderObject.size.center(Offset.zero),
-        );
-
         // Get the widget to trigger its onPressed/onTap callback directly
         final widget = targetElement!.widget;
 

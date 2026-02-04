@@ -13,6 +13,8 @@ This is a standard Flutter counter app instrumented with `TestHooks` to simulate
    - Wait for the app to start.
 4. Copy the VM Service URI from the **Debug Console** (e.g., `ws://127.0.0.1:54321/AbCdEfGhIjK=/ws`).
 
+Or just use `flutter run`
+
 ### 2. Configure the MCP Server
 
 Ensure your MCP client (VS Code, Claude Desktop, etc.) is configured to use the `flutter_maestro_mcp` server.

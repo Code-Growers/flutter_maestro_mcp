@@ -45,6 +45,32 @@ class MockVmServiceConnector extends VmServiceConnector {
     enteredText = input;
     return {'status': 'success'};
   }
+
+  @override
+  Future<bool> hotReload() async {
+    return true;
+  }
+
+  @override
+  Future<bool> hotRestart() async {
+    return true;
+  }
+
+  @override
+  Future<Map<String, dynamic>> takeScreenshots() async {
+    return {'data': 'base64encodedimage'};
+  }
+
+  @override
+  Future<Map<String, dynamic>> scrollToElement(
+      Map<String, dynamic> matcher) async {
+    return {'status': 'success'};
+  }
+
+  @override
+  Future<Map<String, dynamic>> getLogs() async {
+    return {'logs': []};
+  }
 }
 
 // Mock RegisteredTool
@@ -117,6 +143,7 @@ void main() {
         'take_screenshot',
         'get_logs',
         'hot_reload',
+        'restart_app',
         'write_maestro_flow',
         'run_maestro_flow'
       ];
