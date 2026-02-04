@@ -1,0 +1,81 @@
+# Flutter Maestro MCP Server
+
+A Model Context Protocol (MCP) server that enables AI agents to interact with running Flutter applications via the VM Service and execute Maestro flows.
+
+## Prerequisites
+
+- **Maestro CLI**: Required for running Maestro flows with the `run_maestro_flow` tool.
+  - Install via Homebrew: `brew install maestro`
+  - Or follow the [official installation guide](https://maestro.mobile.dev/getting-started/installing-maestro)
+
+## Installation
+
+1. Clone this repository.
+2. Run `dart pub get` to install dependencies.
+
+## Configuration
+
+### VS Code
+
+Add the following to your MCP settings file (typically `~/.vscode/mcp.json` or similar, depending on the extension):
+
+```json
+{
+  "servers": {
+    "flutter-maestro": {
+      "command": "dart",
+      "args": [
+        "/absolute/path/to/flutter_maestro_mcp/bin/flutter_maestro_mcp.dart"
+      ]
+    }
+  }
+}
+```
+
+**Note:** Replace `/absolute/path/to/flutter_maestro_mcp` with the actual path to your cloned repository.
+
+## Testing with Example App
+
+This repository includes an example Flutter application instrumented with test hooks to verify the MCP server functionality.
+
+**Using VS Code (Recommended):**
+
+1. Open the repository in VS Code.
+2. Go to **Run and Debug** and select **"Flutter Example App"**.
+3. Copy the VM Service URI from the Debug Console.
+
+**Using Command Line:**
+
+1. Navigate to `example/`.
+2. Run the app: `flutter run`.
+3. Note the VM Service URI from the output (e.g., `ws://127.0.0.1:12345/ws`).
+
+**Once Running:**
+
+1. Use the `connect` tool with the VM Service URI.
+2. Try tools like `inspect_ui` and `tap` to interact with the running example app.
+
+**Note on Auto-Discovery:** The automatic discovery of running Flutter apps via mDNS is currently **not working reliably** due to limitations in the Dart `multicast_dns` package. Always provide the VM Service URI explicitly when connecting. You can find the URI in:
+
+- VS Code Debug Console (when running with debugger)
+- Flutter CLI output (look for lines like "An Observatory debugger and profiler on..." or "The Dart VM service is listening on...")
+
+## Available Tools
+
+- **`connect`**: Connect to a running Flutter app using its VM Service URI.
+  - Arguments: `uri` (required - auto-discovery not currently functional)
+- **`disconnect`**: Disconnect from the current Flutter app.
+- **`inspect_ui`**: Get a simplified JSON representation of the current UI hierarchy (keys, text, semantics).
+- **`tap`**: Tap on a widget matching criteria.
+  - Arguments: `key`, `text`, `tooltip`, `semantics`
+- **`enter_text`**: Enter text into a widget matching criteria.
+  - Arguments: `input` (required), plus matcher arguments (`key`, `text`, etc.)
+- **`scroll_to`**: Scroll until a widget is visible.
+  - Arguments: Matcher arguments (`key`, `text`, etc.)
+- **`take_screenshot`**: Take a screenshot of the current screen.
+- **`get_logs`**: Retrieve application logs.
+- **`hot_reload`**: Trigger a hot reload.
+- **`write_maestro_flow`**: Write a Maestro YAML flow to a file.
+  - Arguments: `path`, `content`
+- **`run_maestro_flow`**: Run a Maestro YAML flow using `maestro test`.
+  - Arguments: `path`
