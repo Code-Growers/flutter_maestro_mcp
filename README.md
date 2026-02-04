@@ -1,6 +1,6 @@
 # Flutter Maestro MCP Server
 
-A Model Context Protocol (MCP) server that enables AI agents to interact with running Flutter applications via the VM Service and execute Maestro flows.
+Experimental Model Context Protocol (MCP) server that enables AI agents to interact with running Flutter applications via the VM Service and execute Maestro flows. Just for playing around with custom MCPs
 
 ## Prerequisites
 
